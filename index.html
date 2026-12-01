@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EE" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Планировщик" />
+  <title>Планировщик</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+:root {
+  --bg: #F7F3EE;
+  --surface: #FFFFFF;
+  --surface-alt: #EFE8DF;
+  --text: #2A211B;
+  --muted: #7C6E65;
+  --border: #E6DDD2;
+  --accent: #8A5438;
+  --accent-soft: #EDE2D6;
+  --accent-text: #FFFFFF;
+  --chip-bg: #F2EAE0;
+  --ok: #3B7A57;
+  --warn: #B8522A;
+}
+
+body[data-palette="p1"] {
+  --bg: #0E2426;
+  --surface: #153437;
+  --surface-alt: #1C4347;
+  --text: #EAF4F4;
+  --muted: #9FC2C4;
+  --border: #28575B;
+  --accent: #4AA3A2;
+  --accent-soft: #1B4649;
+  --accent-text: #0A1B1C;
+  --chip-bg: #1A3F43;
+}
+
+body[data-palette="p2"] {
+  --bg: #F6F1EC;
+  --surface: #FFFFFF;
+  --surface-alt: #EDE4DC;
+  --text: #2B2523;
+  --muted: #6F6560;
+  --border: #DFD3C8;
+  --accent: #9A6B5E;
+  --accent-soft: #EFE3DA;
+  --accent-text: #FFFFFF;
+  --chip-bg: #E8DDD3;
+}
+
+body[data-palette="p3"] {
+  --bg: #231B16;
+  --surface: #332720;
+  --surface-alt: #43342B;
+  --text: #F5EBE0;
+  --muted: #C7B2A3;
+  --border: #564338;
+  --accent: #C98A5B;
+  --accent-soft: #4A372B;
+  --accent-text: #231B16;
+  --chip-bg: #3D2E25;
+}
+
+body[data-palette="p4"] {
+  --bg: #F7F3EE;
+  --surface: #FFFFFF;
+  --surface-alt: #EFE8DF;
+  --text: #2A211B;
+  --muted: #7C6E65;
+  --border: #E6DDD2;
+  --accent: #8A5438;
+  --accent-soft: #EDE2D6;
+  --accent-text: #FFFFFF;
+  --chip-bg: #F2EAE0;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.hidden { display: none !important; }
+
+.app-shell {
+  max-width: 540px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-title-wrap { display: flex; flex-direction: column; min-width: 0; }
+.header-greet { font-size: 12px; color: var(--muted); }
+.header-user { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-title { font-size: 20px; font-weight: 700; margin-top: 1px; }
+.header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.main-content { flex: 1; padding: 14px 16px 92px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(42, 33, 27, 0.03);
+}
+
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.muted { color: var(--muted); font-size: 13px; }
+.bold { font-weight: 700; }
+.text-warn { color: var(--warn); font-weight: 600; }
+.text-ok { color: var(--ok); font-weight: 600; }
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+.day-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 2px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 62px;
+}
+.day-pill.selected { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+.day-pill.today:not(.selected) { border-color: var(--accent); }
+.day-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.day-pill.selected .day-sub { color: var(--accent-text); opacity: 0.85; }
+.day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 3px;
+}
+.day-pill.selected .day-dot { background: var(--accent-text); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+
+.summary-boxes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; }
+.summary-mini {
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+  margin: 8px 0;
+}
+.progress-fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
+
+.donut-wrap { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.donut {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.donut-inner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field label { font-size: 12px; color: var(--muted); }
+.input, .select, .textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 540px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  z-index: 25;
+}
+.nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 4px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+.nav-ico { font-size: 16px; line-height: 1.1; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+}
+.modal-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  padding: 16px 16px 28px;
+  border-top: 1px solid var(--border);
+}
+
+.clock-dial-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 10px 0;
+}
+.clock-dial {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+.clock-center-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+}
+.clock-hand {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 76px;
+  background: var(--accent);
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+.clock-num {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.clock-num.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.toast-banner {
+  position: fixed;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  z-index: 50;
+  max-width: 90%;
+  text-align: center;
+}
+  </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script defer>
+const STORAGE_KEY = 'planner_app_state_v1';
+const HISTORY_LIMIT = 10;
+
+const PALETTES = [
+  { id: 'p1', name: 'Палитра 1', desc: 'Тёмная бирюзовая', themeColor: '#153437' },
+  { id: 'p2', name: 'Палитра 2', desc: 'Светлая пастельная', themeColor: '#EDE4DC' },
+  { id: 'p3', name: 'Палитра 3', desc: 'Тёмная кофейная', themeColor: '#231B16' },
+  { id: 'p4', name: 'Палитра 4', desc: 'Светлая кремовая', themeColor: '#F7F3EE' }
+];
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function toIsoDate(d) {
+  const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+}
+
+function parseIsoDate(str) {
+  const [y, m, d] = String(str || '').split('-').map(Number);
+  if (!y || !m || !d) return new Date();
+  return new Date(y, m - 1, d);
+}
+
+function formatRuDate(iso) {
+  const d = parseIsoDate(iso);
+  const months = [
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+  ];
+  return `${pad2(d.getDate())} ${months[d.getMonth()]}`;
+}
+
+function formatRuDateFull(iso) {
+  const d = parseIsoDate(iso);
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+}
+
+function formatWeekdayRu(iso) {
+  const d = parseIsoDate(iso);
+  const names = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+  return names[d.getDay()];
+}
+
+function formatWeekdayShortRu(iso) {
+  const d = parseIsoDate(iso);
+  const names = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  return names[d.getDay()];
+}
+
+function getGreetingRu() {
+  const hr = new Date().getHours();
+  if (hr >= 5 && hr < 12) return 'Доброе утро!';
+  if (hr >= 12 && hr < 18) return 'Добрый день!';
+  if (hr >= 18 && hr < 23) return 'Добрый вечер!';
+  return 'Доброй ночи!';
+}
+
+function getWeekParityFromSept1(iso) {
+  const target = parseIsoDate(iso);
+  const year = target.getMonth() >= 8 ? target.getFullYear() : target.getFullYear() - 1;
+  const sept1 = new Date(year, 8, 1);
+  const sept1Mon = new Date(sept1);
+  const sept1Day = sept1Mon.getDay() === 0 ? 7 : sept1Mon.getDay();
+  sept1Mon.setDate(sept1Mon.getDate() - (sept1Day - 1));
+
+  const curMon = new Date(target);
+  const curDay = curMon.getDay() === 0 ? 7 : curMon.getDay();
+  curMon.setDate(curMon.getDate() - (curDay - 1));
+
+  const diffWeeks = Math.floor((curMon - sept1Mon) / (7 * 24 * 3600 * 1000));
+  return diffWeeks % 2 === 0 ? 'upper' : 'lower';
+}
+
+function getWeekLabelRu(iso) {
+  return getWeekParityFromSept1(iso) === 'upper'
+    ? 'Верхняя неделя (нечётная)'
+    : 'Нижняя неделя (чётная)';
+}
+
+function getMondayOfWeek(iso) {
+  const d = parseIsoDate(iso);
+  const day = d.getDay() === 0 ? 7 : d.getDay();
+  d.setDate(d.getDate() - (day - 1));
+  return toIsoDate(d);
+}
+
+function addDaysIso(iso, delta) {
+  const d = parseIsoDate(iso);
+  d.setDate(d.getDate() + delta);
+  return toIsoDate(d);
+}
+
+function timeToMinutes(t) {
+  if (!t) return null;
+  const cleaned = String(t).trim();
+  const m = cleaned.match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+function getLessonStartMinutes(lesson) {
+  const rawStart = String(lesson.time || '').split('-')[0].trim();
+  const mins = timeToMinutes(rawStart);
+  return mins === null ? 99999 : mins;
+}
+
+function minutesToTime(mins) {
+  const norm = ((mins % 1440) + 1440) % 1440;
+  return `${pad2(Math.floor(norm / 60))}:${pad2(norm % 60)}`;
+}
+
+function createInitialState() {
+  const todayIso = toIsoDate(new Date());
+  return {
+    activeTab: 'pairs',
+    selectedDate: todayIso,
+    profile: {
+      name: 'Яна',
+      palette: 'p4',
+      group: 'МБ_422'
+    },
+    plans: ['Учебный план', 'Рабочий план', 'Личный план'],
+    taskFilter: 'Все',
+    taskStatusFilter: 'Все статусы',
+    taskSearch: '',
+    taskSort: 'order',
+    pairsSearch: '',
+    dayFocusByDate: {},
+    tasks: [],
+    daySlots: [],
+    schedule: [],
+    historyPast: [],
+    historyFuture: []
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createInitialState();
+    const parsed = JSON.parse(raw);
+    return {
+      ...createInitialState(),
+      ...parsed,
+      profile: { ...createInitialState().profile, ...(parsed.profile || {}) },
+      dayFocusByDate: parsed.dayFocusByDate || {}
+    };
+  } catch {
+    return createInitialState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    showToast('Не удалось сохранить данные в памяти устройства');
+  }
+}
+
+function pushHistory() {
+  const snap = JSON.stringify({
+    profile: state.profile,
+    plans: state.plans,
+    tasks: state.tasks,
+    daySlots: state.daySlots,
+    schedule: state.schedule,
+    dayFocusByDate: state.dayFocusByDate
+  });
+  state.historyPast.push(snap);
+  if (state.historyPast.length > HISTORY_LIMIT) {
+    state.historyPast.shift();
+  }
+  state.historyFuture = [];
+}
+
+function undoStep() {
+  if (!state.historyPast.length) return showToast('Нет шагов для отмены');
+  const current = JSON.stringify({
+    profile: state.profile,
+    plans: state.plans,
+    tasks: state.tasks,
+    daySlots: state.daySlots,
+    schedule: state.schedule,
+    dayFocusByDate: state.dayFocusByDate
+  });
+  state.historyFuture.push(current);
+  const prev = JSON.parse(state.historyPast.pop());
+  Object.assign(state, prev);
+  recomputeTaskNumbers();
+  syncTasksFromSlots();
+  saveState();
+  renderAll();
+  showToast('Шаг отменён');
+}
+
+function redoStep() {
+  if (!state.historyFuture.length) return showToast('Нет шагов для повтора');
+  const current = JSON.stringify({
+    profile: state.profile,
+    plans: state.plans,
+    tasks: state.tasks,
+    daySlots: state.daySlots,
+    schedule: state.schedule,
+    dayFocusByDate: state.dayFocusByDate
+  });
+  state.historyPast.push(current);
+  const next = JSON.parse(state.historyFuture.pop());
+  Object.assign(state, next);
+  recomputeTaskNumbers();
+  syncTasksFromSlots();
+  saveState();
+  renderAll();
+  showToast('Шаг возвращён');
+}
+
+function recomputeTaskNumbers() {
+  state.tasks.forEach((t, idx) => {
+    t.number = idx + 1;
+  });
+  const byId = new Map(state.tasks.map((t) => [t.id, t]));
+  state.daySlots.forEach((slot) => {
+    if (slot.taskId && byId.has(slot.taskId)) {
+      slot.taskNumber = byId.get(slot.taskId).number;
+    } else if (slot.taskId && !byId.has(slot.taskId)) {
+      slot.taskId = null;
+      slot.taskNumber = null;
+    }
+  });
+}
+
+function syncTasksFromSlots() {
+  state.tasks.forEach((task) => {
+    const linked = state.daySlots.filter((s) => s.taskId === task.id);
+    if (!linked.length) return;
+    const allDone = linked.every((s) => Boolean(s.done));
+    const someDone = linked.some((s) => Boolean(s.done));
+    if (allDone) {
+      task.status = 'Готово';
+    } else if (someDone || linked.length > 0) {
+      if (task.status === 'Готово') task.status = 'В процессе';
+    }
+  });
+}
+
+function getTaskPlannedHours(task) {
+  const linked = state.daySlots.filter((s) => s.taskId === task.id);
+  const sum = linked.reduce((acc, s) => acc + (Number(s.hours) || 0), 0);
+  return Math.round(sum * 100) / 100;
+}
+
+function getTaskScheduledDays(task) {
+  const linked = state.daySlots.filter((s) => s.taskId === task.id);
+  return [...new Set(linked.map((s) => s.date))].sort();
+}
+
+function applyPalette() {
+  const p = PALETTES.find((item) => item.id === state.profile.palette) || PALETTES[3];
+  document.body.setAttribute('data-palette', p.id);
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) meta.setAttribute('content', p.themeColor);
+}
+
+function attachVoiceInput(buttonEl, targetInputEl) {
+  if (!buttonEl || !targetInputEl) return;
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    buttonEl.onclick = () => showToast('Голосовой ввод не поддерживается в этом браузере');
+    return;
+  }
+  buttonEl.onclick = () => {
+    try {
+      const rec = new SpeechRec();
+      rec.lang = 'ru-RU';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      showToast('Слушаю...');
+      rec.onresult = (ev) => {
+        const transcript = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+        if (transcript) {
+          const clean = transcript.trim();
+          const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
+          targetInputEl.value = targetInputEl.value ? `${targetInputEl.value} ${formatted}` : formatted;
+          targetInputEl.dispatchEvent(new Event('input'));
+          showToast('Текст распознан');
+        }
+      };
+      rec.onerror = () => showToast('Не удалось распознать речь');
+      rec.start();
+    } catch {
+      showToast('Ошибка запуска микрофона');
+    }
+  };
+}
+
+function openEditDaySlotModal(slotId) {
+  const slot = state.daySlots.find((s) => s.id === slotId);
+  if (!slot) return;
+  let startTime = slot.start || '09:00';
+  let endTime = slot.end || '';
+
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="bold" style="font-size:16px;">Изменить слот дня</div>
+      <button type="button" class="btn btn-sm" id="closeEditSlotBtn">Закрыть</button>
+    </div>
+    <div class="field">
+      <label>Название</label>
+      <div class="row-gap">
+        <input id="editSlotTitle" class="input" style="flex:1;" value="${escapeHtml(slot.title)}" />
+        <button type="button" class="btn btn-sm" id="editSlotVoiceBtn">🎤</button>
+      </div>
+    </div>
+    <div class="field"><label>Часы</label><input id="editSlotHours" class="input" type="number" step="0.25" min="0" value="${Number(slot.hours) || 0}" /></div>
+    <div class="field">
+      <label>Начало / Окончание</label>
+      <div class="row-gap">
+        <button type="button" class="btn" id="editSlotStartBtn">${escapeHtml(startTime || 'Не задано')}</button>
+        <span>—</span>
+        <button type="button" class="btn" id="editSlotEndBtn">${escapeHtml(endTime || 'Не задано')}</button>
+        <button type="button" class="btn btn-sm" id="clearEditSlotTimeBtn">Без времени</button>
+      </div>
+    </div>
+    <div class="field"><label>Заметка</label><textarea id="editSlotNote" class="textarea" rows="2">${escapeHtml(slot.note || '')}</textarea></div>
+    <div class="row-between" style="margin-top:12px;">
+      <button type="button" class="btn" id="cancelEditSlotBtn">Отмена</button>
+      <button type="button" class="btn btn-primary" id="saveEditSlotBtn">Сохранить</button>
+    </div>
+  `);
+
+  attachVoiceInput(document.getElementById('editSlotVoiceBtn'), document.getElementById('editSlotTitle'));
+  document.getElementById('closeEditSlotBtn').onclick = closeModal;
+  document.getElementById('cancelEditSlotBtn').onclick = closeModal;
+  document.getElementById('clearEditSlotTimeBtn').onclick = () => {
+    startTime = '';
+    endTime = '';
+    document.getElementById('editSlotStartBtn').textContent = 'Не задано';
+    document.getElementById('editSlotEndBtn').textContent = 'Не задано';
+  };
+  document.getElementById('editSlotStartBtn').onclick = () => {
+    openClockPickerModal(startTime || '09:00', (t) => {
+      startTime = t;
+      document.getElementById('editSlotStartBtn').textContent = t;
+      const hrs = Number(document.getElementById('editSlotHours').value) || 0;
+      const st = timeToMinutes(t);
+      if (st !== null && hrs > 0) {
+        endTime = minutesToTime(st + Math.round(hrs * 60));
+        document.getElementById('editSlotEndBtn').textContent = endTime;
+      }
+    });
+  };
+  document.getElementById('editSlotEndBtn').onclick = () => {
+    openClockPickerModal(endTime || '10:00', (t) => {
+      endTime = t;
+      document.getElementById('editSlotEndBtn').textContent = t;
+    });
+  };
+  document.getElementById('saveEditSlotBtn').onclick = () => {
+    const titleVal = document.getElementById('editSlotTitle').value.trim();
+    if (!titleVal) return showToast('Введите название слота');
+    pushHistory();
+    slot.title = titleVal;
+    slot.hours = Number(document.getElementById('editSlotHours').value) || 0;
+    slot.start = startTime;
+    slot.end = endTime;
+    slot.note = document.getElementById('editSlotNote').value.trim();
+    saveState();
+    closeModal();
+    renderAll();
+    showToast('Слот обновлён');
+  };
+}
+
+function openEditTaskModal(taskId) {
+  const task = state.tasks.find((x) => x.id === taskId);
+  if (!task) return;
+
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="bold" style="font-size:16px;">Изменить задачу №${task.number}</div>
+      <button type="button" class="btn btn-sm" id="closeEditTaskBtn">Закрыть</button>
+    </div>
+    <div class="field">
+      <label>Название задачи</label>
+      <div class="row-gap">
+        <input id="editTTitle" class="input" style="flex:1;" value="${escapeHtml(task.title)}" />
+        <button type="button" class="btn btn-sm" id="editTVoiceBtn">🎤</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>План</label>
+      <select id="editTPlan" class="select">
+        ${state.plans.map((pl) => `<option value="${escapeHtml(pl)}" ${task.plan === pl ? 'selected' : ''}>${escapeHtml(pl)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>Планируемые часы</label><input id="editTHours" class="input" type="number" step="0.5" min="0" value="${Number(task.hours) || 0}" /></div>
+    <div class="field"><label>Дедлайн</label><input id="editTDeadline" class="input" type="date" value="${escapeHtml(task.deadline || '')}" /></div>
+    <div class="field">
+      <label>Статус</label>
+      <select id="editTStatus" class="select">
+        <option value="Не начато" ${task.status === 'Не начато' ? 'selected' : ''}>Не начато</option>
+        <option value="В процессе" ${task.status === 'В процессе' ? 'selected' : ''}>В процессе</option>
+        <option value="Готово" ${task.status === 'Готово' ? 'selected' : ''}>Готово</option>
+      </select>
+    </div>
+    <div class="field"><label>Описание</label><textarea id="editTDesc" class="textarea" rows="2">${escapeHtml(task.description || '')}</textarea></div>
+    <div class="row-between">
+      <button type="button" class="btn" id="cancelEditTaskBtn">Отмена</button>
+      <button type="button" class="btn btn-primary" id="saveEditTaskBtn">Сохранить</button>
+    </div>
+  `);
+
+  attachVoiceInput(document.getElementById('editTVoiceBtn'), document.getElementById('editTTitle'));
+  document.getElementById('closeEditTaskBtn').onclick = closeModal;
+  document.getElementById('cancelEditTaskBtn').onclick = closeModal;
+  document.getElementById('saveEditTaskBtn').onclick = () => {
+    const titleVal = document.getElementById('editTTitle').value.trim();
+    if (!titleVal) return showToast('Введите название задачи');
+    pushHistory();
+    task.title = titleVal;
+    task.plan = document.getElementById('editTPlan').value;
+    task.hours = Number(document.getElementById('editTHours').value) || 0;
+    task.deadline = document.getElementById('editTDeadline').value || '';
+    task.status = document.getElementById('editTStatus').value;
+    task.description = document.getElementById('editTDesc').value.trim();
+    saveState();
+    closeModal();
+    renderAll();
+    showToast('Задача обновлена');
+  };
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastBanner');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+function openModal(html) {
+  const backdrop = document.getElementById('modalBackdrop');
+  const sheet = document.getElementById('modalSheet');
+  sheet.innerHTML = html;
+  backdrop.classList.remove('hidden');
+  backdrop.setAttribute('aria-hidden', 'false');
+}
+
+function closeModal() {
+  const backdrop = document.getElementById('modalBackdrop');
+  backdrop.classList.add('hidden');
+  backdrop.setAttribute('aria-hidden', 'true');
+}
+
+function openDatePickerModal(initialIso, onSelect) {
+  let viewDate = parseIsoDate(initialIso);
+  function renderPicker() {
+    const y = viewDate.getFullYear();
+    const m = viewDate.getMonth();
+    const firstDay = new Date(y, m, 1);
+    const startDow = firstDay.getDay() === 0 ? 7 : firstDay.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const todayIso = toIsoDate(new Date());
+
+    let cells = '';
+    for (let i = 1; i < startDow; i++) cells += `<div></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cellIso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+      const isSel = cellIso === initialIso;
+      const isToday = cellIso === todayIso;
+      const hasEvents = state.daySlots.some((s) => s.date === cellIso);
+      cells += `<button type="button" class="day-pill ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}" data-pick-date="${cellIso}">
+        <span>${d}</span>
+        ${hasEvents ? '<span class="day-dot"></span>' : ''}
+      </button>`;
+    }
+
+    openModal(`
+      <div class="row-between" style="margin-bottom:10px;">
+        <div>
+          <div class="muted" style="font-size:11px;">Дата слота</div>
+          <div class="bold" style="font-size:16px;">${monthNames[m]} ${y}</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="closePickerBtn">Закрыть</button>
+      </div>
+      <div class="row-between" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-sm" id="prevMonthBtn">◀</button>
+        <button type="button" class="chip" id="pickTodayBtn">Сегодня (${formatRuDate(todayIso)})</button>
+        <button type="button" class="btn btn-sm" id="nextMonthBtn">▶</button>
+      </div>
+      <div class="week-strip" style="margin-bottom:10px;">
+        <div class="muted" style="text-align:center;">Пн</div>
+        <div class="muted" style="text-align:center;">Вт</div>
+        <div class="muted" style="text-align:center;">Ср</div>
+        <div class="muted" style="text-align:center;">Чт</div>
+        <div class="muted" style="text-align:center;">Пт</div>
+        <div class="muted" style="text-align:center;">Сб</div>
+        <div class="muted" style="text-align:center;">Вс</div>
+        ${cells}
+      </div>
+      <div class="row-between muted">
+        <span>Выбрано: ${formatRuDateFull(initialIso)} (${formatWeekdayShortRu(initialIso)})</span>
+        <span>${getWeekParityFromSept1(initialIso) === 'upper' ? 'Верхняя неделя' : 'Нижняя неделя'}</span>
+      </div>
+    `);
+
+    document.getElementById('prevMonthBtn').onclick = () => { viewDate = new Date(y, m - 1, 1); renderPicker(); };
+    document.getElementById('nextMonthBtn').onclick = () => { viewDate = new Date(y, m + 1, 1); renderPicker(); };
+    document.getElementById('closePickerBtn').onclick = closeModal;
+    document.getElementById('pickTodayBtn').onclick = () => { closeModal(); onSelect(todayIso); };
+    document.querySelectorAll('[data-pick-date]').forEach((btn) => {
+      btn.onclick = () => { closeModal(); onSelect(btn.getAttribute('data-pick-date')); };
+    });
+  }
+  renderPicker();
+}
+
+function openClockPickerModal(initialTime, onSelect) {
+  let [h, m] = (initialTime || '09:00').split(':').map(Number);
+  if (Number.isNaN(h)) h = 9;
+  if (Number.isNaN(m)) m = 0;
+  let mode = 'hours';
+  const minutesOptions = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+
+  function renderClock() {
+    const items = mode === 'hours'
+      ? Array.from({ length: 12 }, (_, idx) => idx)
+      : minutesOptions;
+
+    const angleDeg = mode === 'hours'
+      ? ((h % 12) * 30)
+      : (m * 6);
+
+    const dialButtons = items.map((val, idx) => {
+      const angleRad = ((idx * 30) - 90) * (Math.PI / 180);
+      const radius = 84;
+      const cx = 110 + radius * Math.cos(angleRad);
+      const cy = 110 + radius * Math.sin(angleRad);
+      const isSelected = mode === 'hours' ? ((h % 12) === val) : (m === val);
+      const label = mode === 'hours' ? (val === 0 ? '00/12' : pad2(val)) : pad2(val);
+      return `<button type="button" class="clock-num ${isSelected ? 'active' : ''}" data-dial-val="${val}" style="left:${cx}px; top:${cy}px; font-size:${mode === 'hours' && val === 0 ? '10px' : '13px'};">${label}</button>`;
+    }).join('');
+
+    openModal(`
+      <div class="row-between" style="margin-bottom:8px;">
+        <div class="bold">Выбор времени</div>
+        <button type="button" class="btn btn-sm" id="clockCloseTopBtn">Закрыть</button>
+      </div>
+      <div class="row-between" style="justify-content:center; gap:12px; margin-bottom:8px;">
+        <button type="button" class="btn ${mode === 'hours' ? 'btn-primary' : ''}" id="clockModeHr" style="font-size:20px; padding:6px 14px;">${pad2(h)}</button>
+        <span class="bold" style="font-size:20px;">:</span>
+        <button type="button" class="btn ${mode === 'minutes' ? 'btn-primary' : ''}" id="clockModeMin" style="font-size:20px; padding:6px 14px;">${pad2(m)}</button>
+        ${mode === 'hours' ? `
+          <div class="row-gap" style="flex-direction:column; gap:4px;">
+            <button type="button" class="chip ${h < 12 ? 'active' : ''}" id="clockAmBtn">00–11</button>
+            <button type="button" class="chip ${h >= 12 ? 'active' : ''}" id="clockPmBtn">12–23</button>
+          </div>
+        ` : ''}
+      </div>
+      <div class="clock-dial-wrap">
+        <div class="clock-dial">
+          <div class="clock-hand" style="transform: rotate(${angleDeg}deg);"></div>
+          <div class="clock-center-dot"></div>
+          ${dialButtons}
+        </div>
+      </div>
+      <div class="row-between" style="margin-top:12px;">
+        <button type="button" class="btn" id="clockCancelBtn">Отмена</button>
+        <button type="button" class="btn btn-primary" id="clockSetBtn">Установить</button>
+      </div>
+    `);
+
+    document.getElementById('clockCloseTopBtn').onclick = closeModal;
+    document.getElementById('clockCancelBtn').onclick = closeModal;
+    document.getElementById('clockModeHr').onclick = () => { mode = 'hours'; renderClock(); };
+    document.getElementById('clockModeMin').onclick = () => { mode = 'minutes'; renderClock(); };
+
+    const amBtn = document.getElementById('clockAmBtn');
+    const pmBtn = document.getElementById('clockPmBtn');
+    if (amBtn) amBtn.onclick = () => { if (h >= 12) h -= 12; renderClock(); };
+    if (pmBtn) pmBtn.onclick = () => { if (h < 12) h += 12; renderClock(); };
+
+    document.querySelectorAll('[data-dial-val]').forEach((btn) => {
+      btn.onclick = () => {
+        const val = Number(btn.getAttribute('data-dial-val'));
+        if (mode === 'hours') {
+          h = h >= 12 ? (val + 12) : val;
+          mode = 'minutes';
+          renderClock();
+        } else {
+          m = val;
+          renderClock();
+        }
+      };
+    });
+
+    document.getElementById('clockSetBtn').onclick = () => {
+      closeModal();
+      onSelect(`${pad2(h)}:${pad2(m)}`);
+    };
+  }
+
+  renderClock();
+}
+
+function renderHeader() {
+  const header = document.getElementById('topHeader');
+  const titles = {
+    pairs: 'Пары',
+    day: 'День',
+    tasks: 'Задачи',
+    profile: 'Профиль'
+  };
+  const paletteIdx = PALETTES.findIndex((p) => p.id === state.profile.palette) + 1;
+  const userNameDisplay = (state.profile.name || '').trim() || 'Укажите имя в профиле';
+
+  let rightBtns = `<button type="button" class="btn btn-sm" id="quickPaletteBtn" title="Сменить палитру">🎨 ${paletteIdx}</button>`;
+  if (state.activeTab === 'pairs') {
+    rightBtns = `<button type="button" class="btn btn-sm btn-primary" id="editScheduleBtn">✏️ Редактирование</button>` + rightBtns;
+  }
+
+  header.innerHTML = `
+    <div class="header-title-wrap">
+      <span class="header-greet">${getGreetingRu()}</span>
+      <span class="header-user">${escapeHtml(userNameDisplay)}</span>
+      <span class="header-title">${titles[state.activeTab] || 'Планировщик'}</span>
+    </div>
+    <div class="header-actions">${rightBtns}</div>
+  `;
+
+  document.getElementById('quickPaletteBtn').onclick = () => {
+    pushHistory();
+    const curIdx = PALETTES.findIndex((p) => p.id === state.profile.palette);
+    const next = PALETTES[(curIdx + 1) % PALETTES.length];
+    state.profile.palette = next.id;
+    applyPalette();
+    saveState();
+    renderAll();
+    showToast(`${next.name}: ${next.desc}`);
+  };
+
+  const editBtn = document.getElementById('editScheduleBtn');
+  if (editBtn) editBtn.onclick = () => openAddLessonModal();
+}
+
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderPairsTab() {
+  const main = document.getElementById('mainContent');
+  const selDate = state.selectedDate;
+  const todayIso = toIsoDate(new Date());
+  const mondayIso = getMondayOfWeek(selDate);
+  const parity = getWeekParityFromSept1(selDate);
+  const weekText = getWeekLabelRu(selDate);
+  const dObj = parseIsoDate(selDate);
+  const jsDay = dObj.getDay();
+  const dayIdx = jsDay === 0 ? 7 : jsDay;
+
+  const weekDays = Array.from({ length: 7 }, (_, i) => {
+    const iso = addDaysIso(mondayIso, i);
+    const labels = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+    const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const dow = i + 1;
+    const hasLessons = state.schedule.some((item) => item.dayIndex === dow && item.week === parity);
+    return {
+      iso,
+      label: labels[i],
+      num: parseIsoDate(iso).getDate(),
+      monthTag: monthsShort[parseIsoDate(iso).getMonth()],
+      hasLessons
+    };
+  });
+
+  const q = state.pairsSearch.trim().toLowerCase();
+  const dayLessons = state.schedule
+    .filter((item) => item.dayIndex === dayIdx && item.week === parity)
+    .filter((item) => {
+      if (!q) return true;
+      return (
+        (item.subject || '').toLowerCase().includes(q) ||
+        (item.room || '').toLowerCase().includes(q) ||
+        (item.teacher || '').toLowerCase().includes(q) ||
+        (item.type || '').toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => getLessonStartMinutes(a) - getLessonStartMinutes(b));
+
+  const firstStart = dayLessons.length
+    ? (String(dayLessons[0].time || '').split('-')[0].trim() || '—')
+    : '—';
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="row-between" style="align-items:flex-start;">
+        <div>
+          <div class="bold" style="font-size:22px; line-height:1.15;">${formatWeekdayRu(selDate)}</div>
+          <div class="muted" style="font-size:14px; margin-top:2px;">${formatRuDate(selDate)}</div>
+          <div class="row-gap" style="margin-top:8px;">
+            <span class="chip">${weekText}</span>
+            ${state.profile.group ? `<span class="chip">${escapeHtml(state.profile.group)}</span>` : ''}
+          </div>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-sm" id="prevWeekBtn">◀</button>
+          <button type="button" class="btn btn-sm" id="todayPairsBtn">Сегодня</button>
+          <button type="button" class="btn btn-sm" id="nextWeekBtn">▶</button>
+          <button type="button" class="btn btn-primary" id="calendarPairsBtn" style="border-radius:14px; padding:10px 12px;">📅</button>
+        </div>
+      </div>
+      <div class="week-strip">
+        ${weekDays.map((wd) => `
+          <button type="button" class="day-pill ${wd.iso === selDate ? 'selected' : ''} ${wd.iso === todayIso ? 'today' : ''}" data-sel-day="${wd.iso}">
+            <span style="font-size:11px;">${wd.label}</span>
+            <span style="font-size:15px;">${wd.num}</span>
+            <span class="day-sub">${wd.monthTag}</span>
+            ${wd.hasLessons ? '<span class="day-dot"></span>' : ''}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="muted">Пары</div>
+        <div class="bold" style="font-size:20px; margin-top:2px;">${dayLessons.length}</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">Начало</div>
+        <div class="bold" style="font-size:20px; margin-top:2px;">${escapeHtml(firstStart)}</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <input id="pairsSearchInput" class="input" value="${escapeHtml(state.pairsSearch)}" placeholder="🔍 Поиск по предмету, аудитории или преподавателю" />
+    </div>
+
+    ${dayLessons.length ? dayLessons.map((les) => {
+      const parts = String(les.time || '').split('-');
+      const startT = (parts[0] || '').trim();
+      const endT = (parts[1] || '').trim();
+      return `
+      <div class="card">
+        <div class="row-between" style="align-items:flex-start;">
+          <div style="flex:1; min-width:0;">
+            <div class="bold" style="font-size:15px;">
+              ${les.type ? `<span>${escapeHtml(les.type)} </span>` : ''}${escapeHtml(les.subject)}
+            </div>
+            <div class="muted" style="margin-top:4px;">Преподаватель: ${escapeHtml(les.teacher || 'уточняется')}</div>
+            <div class="muted">Кабинет: ${escapeHtml(les.room || '—')}</div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div class="bold" style="font-size:15px;">${escapeHtml(startT)}</div>
+            ${endT ? `<div class="muted">${escapeHtml(endT)}</div>` : ''}
+          </div>
+        </div>
+        <div class="row-gap" style="margin-top:10px;">
+          <button type="button" class="btn btn-sm" data-edit-lesson="${les.id}">Изменить</button>
+          <button type="button" class="btn btn-sm" data-del-lesson="${les.id}">Удалить</button>
+        </div>
+      </div>
+    `;
+    }).join('') : `
+      <div class="card">
+        <div class="muted">На выбранный день пар в расписании нет.</div>
+      </div>
+    `}
+  `;
+
+  document.getElementById('prevWeekBtn').onclick = () => { state.selectedDate = addDaysIso(state.selectedDate, -7); saveState(); renderAll(); };
+  document.getElementById('nextWeekBtn').onclick = () => { state.selectedDate = addDaysIso(state.selectedDate, 7); saveState(); renderAll(); };
+  document.getElementById('todayPairsBtn').onclick = () => { state.selectedDate = toIsoDate(new Date()); saveState(); renderAll(); };
+  document.getElementById('calendarPairsBtn').onclick = () => openDatePickerModal(state.selectedDate, (iso) => { state.selectedDate = iso; saveState(); renderAll(); });
+  document.getElementById('pairsSearchInput').oninput = (e) => { state.pairsSearch = e.target.value; renderPairsTab(); };
+  document.querySelectorAll('[data-sel-day]').forEach((b) => {
+    b.onclick = () => { state.selectedDate = b.getAttribute('data-sel-day'); saveState(); renderAll(); };
+  });
+  document.querySelectorAll('[data-edit-lesson]').forEach((b) => {
+    b.onclick = () => openAddLessonModal(b.getAttribute('data-edit-lesson'));
+  });
+  document.querySelectorAll('[data-del-lesson]').forEach((b) => {
+    b.onclick = () => {
+      pushHistory();
+      state.schedule = state.schedule.filter((x) => x.id !== b.getAttribute('data-del-lesson'));
+      saveState();
+      renderAll();
+      showToast('Пара удалена');
+    };
+  });
+}
+
+function openAddLessonModal(lessonId = null) {
+  const existing = lessonId ? state.schedule.find((x) => x.id === lessonId) : null;
+  const dObj = parseIsoDate(state.selectedDate);
+  const curDayIdx = dObj.getDay() === 0 ? 7 : dObj.getDay();
+  const curWeek = getWeekParityFromSept1(state.selectedDate);
+
+  const day = existing ? existing.dayIndex : curDayIdx;
+  const week = existing ? existing.week : curWeek;
+  const time = existing ? existing.time : '08:30-09:50';
+  const type = existing ? existing.type : 'пр.';
+  const subject = existing ? existing.subject : '';
+  const teacher = existing ? existing.teacher : '';
+  const room = existing ? existing.room : '';
+
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="bold" style="font-size:16px;">${existing ? 'Изменить пару' : 'Добавить пару'}</div>
+      <button type="button" class="btn btn-sm" id="closeLesTopBtn">Закрыть</button>
+    </div>
+    <div class="field">
+      <label>День недели</label>
+      <select id="lesDay" class="select">
+        <option value="1" ${day === 1 ? 'selected' : ''}>Понедельник</option>
+        <option value="2" ${day === 2 ? 'selected' : ''}>Вторник</option>
+        <option value="3" ${day === 3 ? 'selected' : ''}>Среда</option>
+        <option value="4" ${day === 4 ? 'selected' : ''}>Четверг</option>
+        <option value="5" ${day === 5 ? 'selected' : ''}>Пятница</option>
+        <option value="6" ${day === 6 ? 'selected' : ''}>Суббота</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Неделя</label>
+      <select id="lesWeek" class="select">
+        <option value="upper" ${week === 'upper' ? 'selected' : ''}>Верхняя (нечётная)</option>
+        <option value="lower" ${week === 'lower' ? 'selected' : ''}>Нижняя (чётная)</option>
+      </select>
+    </div>
+    <div class="field"><label>Время (ЧЧ:ММ-ЧЧ:ММ)</label><input id="lesTime" class="input" value="${escapeHtml(time)}" /></div>
+    <div class="field"><label>Тип (пр., лек., лаб. или пусто)</label><input id="lesType" class="input" value="${escapeHtml(type)}" /></div>
+    <div class="field"><label>Предмет</label><input id="lesSubject" class="input" value="${escapeHtml(subject)}" placeholder="Например, Философия" /></div>
+    <div class="field"><label>Преподаватель</label><input id="lesTeacher" class="input" value="${escapeHtml(teacher)}" /></div>
+    <div class="field"><label>Кабинет</label><input id="lesRoom" class="input" value="${escapeHtml(room)}" /></div>
+    <div class="row-between" style="margin-top:12px;">
+      <button type="button" class="btn" id="cancelLesBtn">Отмена</button>
+      <button type="button" class="btn btn-primary" id="saveLesBtn">Сохранить</button>
+    </div>
+  `);
+
+  document.getElementById('closeLesTopBtn').onclick = closeModal;
+  document.getElementById('cancelLesBtn').onclick = closeModal;
+  document.getElementById('saveLesBtn').onclick = () => {
+    const subjVal = document.getElementById('lesSubject').value.trim();
+    if (!subjVal) return showToast('Введите название предмета');
+    pushHistory();
+    const record = {
+      id: existing ? existing.id : `sch-${Date.now()}`,
+      dayIndex: Number(document.getElementById('lesDay').value),
+      week: document.getElementById('lesWeek').value,
+      time: document.getElementById('lesTime').value.trim(),
+      type: document.getElementById('lesType').value.trim(),
+      subject: subjVal,
+      teacher: document.getElementById('lesTeacher').value.trim(),
+      room: document.getElementById('lesRoom').value.trim(),
+      group: state.profile.group || 'МБ_422'
+    };
+    if (existing) {
+      state.schedule = state.schedule.map((x) => (x.id === existing.id ? record : x));
+    } else {
+      state.schedule.push(record);
+    }
+    saveState();
+    closeModal();
+    renderAll();
+    showToast('Расписание обновлено');
+  };
+}
+
+function renderDayTab() {
+  const main = document.getElementById('mainContent');
+  const selDate = state.selectedDate;
+  const todayIso = toIsoDate(new Date());
+  const mondayIso = getMondayOfWeek(selDate);
+  const sundayIso = addDaysIso(mondayIso, 6);
+
+  const weekDays = Array.from({ length: 7 }, (_, i) => {
+    const iso = addDaysIso(mondayIso, i);
+    const labels = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+    const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const hasSlots = state.daySlots.some((s) => s.date === iso);
+    return {
+      iso,
+      label: labels[i],
+      num: parseIsoDate(iso).getDate(),
+      monthTag: monthsShort[parseIsoDate(iso).getMonth()],
+      hasSlots
+    };
+  });
+
+  const daySlots = state.daySlots
+    .filter((s) => s.date === selDate)
+    .sort((a, b) => {
+      const ma = timeToMinutes(a.start);
+      const mb = timeToMinutes(b.start);
+      return (ma === null ? 99999 : ma) - (mb === null ? 99999 : mb);
+    });
+  const weekSlots = state.daySlots.filter((s) => s.date >= mondayIso && s.date <= sundayIso);
+
+  const dayDoneHrs = round1(daySlots.filter((s) => s.done).reduce((a, b) => a + (Number(b.hours) || 0), 0));
+  const dayPlanHrs = round1(daySlots.reduce((a, b) => a + (Number(b.hours) || 0), 0));
+  const weekDoneHrs = round1(weekSlots.filter((s) => s.done).reduce((a, b) => a + (Number(b.hours) || 0), 0));
+  const weekPlanHrs = round1(weekSlots.reduce((a, b) => a + (Number(b.hours) || 0), 0));
+
+  const pct = dayPlanHrs > 0 ? Math.min(100, Math.round((dayDoneHrs / dayPlanHrs) * 100)) : 0;
+  const customFocusText = state.dayFocusByDate[selDate] || '';
+  const focusSlot = daySlots.find((s) => s.focus) || null;
+  const focusDisplayValue = customFocusText || (focusSlot ? focusSlot.title : '');
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="row-between" style="align-items:flex-start;">
+        <div>
+          <div class="bold" style="font-size:20px; line-height:1.15;">${formatWeekdayRu(selDate)}</div>
+          <div class="muted" style="margin-top:2px;">${formatRuDate(selDate)} · ${getWeekLabelRu(selDate)}</div>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-sm" id="dayTodayBtn">Сегодня</button>
+          <button type="button" class="btn btn-primary" id="dayCalBtn" style="border-radius:14px; padding:9px 12px;">📅</button>
+        </div>
+      </div>
+
+      <div class="week-strip">
+        ${weekDays.map((wd) => `
+          <button type="button" class="day-pill ${wd.iso === selDate ? 'selected' : ''} ${wd.iso === todayIso ? 'today' : ''}" data-day-strip="${wd.iso}">
+            <span style="font-size:11px;">${wd.label}</span>
+            <span style="font-size:15px;">${wd.num}</span>
+            <span class="day-sub">${wd.monthTag}</span>
+            ${wd.hasSlots ? '<span class="day-dot"></span>' : ''}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="font-size:11px; font-weight:700; letter-spacing:0.04em;">СВОДКА ВРЕМЕНИ</div>
+      <div class="donut-wrap">
+        <div class="summary-boxes">
+          <div class="summary-mini">
+            <div class="muted" style="font-size:11px;">За день</div>
+            <div class="bold" style="font-size:15px; margin-top:2px;">${dayDoneHrs} / ${dayPlanHrs} ч</div>
+          </div>
+          <div class="summary-mini">
+            <div class="muted" style="font-size:11px;">За неделю</div>
+            <div class="bold" style="font-size:15px; margin-top:2px;">${weekDoneHrs} / ${weekPlanHrs} ч</div>
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <div class="donut" style="background: conic-gradient(var(--accent) ${pct * 3.6}deg, var(--surface-alt) 0deg);">
+            <div class="donut-inner">${pct}%</div>
+          </div>
+          <div class="muted" style="font-size:11px; margin-top:2px;">Выполнено</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="muted" style="font-size:12px; font-weight:600; margin-bottom:4px;">Фокус дня</div>
+        <input id="dayFocusInput" class="input" style="background:var(--surface-alt);" value="${escapeHtml(focusDisplayValue)}" placeholder="Главный приоритет или фокус на день..." />
+      </div>
+    </div>
+
+    <div class="row-between" style="margin: 12px 0 10px;">
+      <div class="bold" style="font-size:15px;">Слоты дня (${daySlots.length})</div>
+      <button type="button" class="btn btn-sm btn-primary" id="addDaySlotBtn">+ Добавить слот</button>
+    </div>
+
+    ${daySlots.length ? daySlots.map((slot) => {
+      const timeLabel = slot.start
+        ? `${escapeHtml(slot.start)}${slot.end ? `–${escapeHtml(slot.end)}` : ''}`
+        : 'Весь день';
+      return `
+      <div class="card" style="opacity:${slot.done ? '0.72' : '1'};">
+        <div class="row-between">
+          <div class="row-gap" style="flex:1; min-width:0;">
+            <input type="checkbox" data-toggle-slot="${slot.id}" ${slot.done ? 'checked' : ''} />
+            <span class="chip">${timeLabel}</span>
+            ${slot.hours ? `<span class="chip">${slot.hours} ч</span>` : ''}
+            ${slot.taskNumber ? `<span class="chip">№${slot.taskNumber}</span>` : ''}
+          </div>
+        </div>
+        <div class="bold" style="font-size:15px; margin-top:8px;">${escapeHtml(slot.title)}</div>
+        ${slot.share ? `<div class="muted" style="margin-top:2px;">Доля объёма: ${escapeHtml(slot.share)}</div>` : ''}
+        <div id="slotNoteView-${slot.id}" class="muted hidden" style="margin-top:8px; padding:8px 10px; border-radius:10px; background:var(--surface-alt);">
+          ${slot.note ? `Заметка: ${escapeHtml(slot.note)}` : 'Заметок пока нет'}
+        </div>
+        <div class="row-gap" style="margin-top:10px;">
+          <button type="button" class="btn btn-sm" data-toggle-note="${slot.id}">Заметки${slot.note ? ' •' : ''}</button>
+          <button type="button" class="btn btn-sm" data-move-slot="${slot.id}">→ Перенести</button>
+          <button type="button" class="btn btn-sm" data-edit-slot="${slot.id}" title="Изменить">✏️</button>
+          <button type="button" class="btn btn-sm" data-focus-slot="${slot.id}">Фокус</button>
+          <button type="button" class="btn btn-sm" data-del-slot="${slot.id}" title="Удалить">🗑</button>
+        </div>
+      </div>
+    `;
+    }).join('') : `
+      <div class="card" style="text-align:center;">
+        <div class="bold" style="margin-bottom:4px;">На этот день слотов нет</div>
+        <div class="muted">Добавьте слот вручную или назначьте задачу на ${formatRuDate(selDate)} во вкладке «Задачи».</div>
+      </div>
+    `}
+  `;
+
+  document.getElementById('dayTodayBtn').onclick = () => { state.selectedDate = toIsoDate(new Date()); saveState(); renderAll(); };
+  document.getElementById('dayCalBtn').onclick = () => openDatePickerModal(state.selectedDate, (iso) => { state.selectedDate = iso; saveState(); renderAll(); });
+  document.getElementById('addDaySlotBtn').onclick = () => openNewDaySlotModal(state.selectedDate);
+
+  document.querySelectorAll('[data-day-strip]').forEach((b) => {
+    b.onclick = () => { state.selectedDate = b.getAttribute('data-day-strip'); saveState(); renderAll(); };
+  });
+
+  const focusInp = document.getElementById('dayFocusInput');
+  if (focusInp) {
+    focusInp.onchange = () => {
+      pushHistory();
+      state.dayFocusByDate[selDate] = focusInp.value.trim();
+      saveState();
+      showToast('Фокус дня сохранён');
+    };
+  }
+
+  document.querySelectorAll('[data-toggle-note]').forEach((btn) => {
+    btn.onclick = () => {
+      const id = btn.getAttribute('data-toggle-note');
+      const box = document.getElementById(`slotNoteView-${id}`);
+      if (box) box.classList.toggle('hidden');
+    };
+  });
+
+  document.querySelectorAll('[data-toggle-slot]').forEach((chk) => {
+    chk.onchange = () => {
+      pushHistory();
+      const s = state.daySlots.find((x) => x.id === chk.getAttribute('data-toggle-slot'));
+      if (s) s.done = chk.checked;
+      syncTasksFromSlots();
+      saveState();
+      renderAll();
+    };
+  });
+
+  document.querySelectorAll('[data-focus-slot]').forEach((btn) => {
+    btn.onclick = () => {
+      pushHistory();
+      const targetId = btn.getAttribute('data-focus-slot');
+      state.daySlots.forEach((s) => {
+        if (s.date === selDate) {
+          s.focus = s.id === targetId;
+          if (s.focus) state.dayFocusByDate[selDate] = s.title;
+        }
+      });
+      saveState();
+      renderAll();
+      showToast('Фокус дня обновлён');
+    };
+  });
+
+  document.querySelectorAll('[data-edit-slot]').forEach((btn) => {
+    btn.onclick = () => openEditDaySlotModal(btn.getAttribute('data-edit-slot'));
+  });
+  document.querySelectorAll('[data-move-slot]').forEach((btn) => {
+    btn.onclick = () => openMoveSlotModal(btn.getAttribute('data-move-slot'));
+  });
+
+  document.querySelectorAll('[data-del-slot]').forEach((btn) => {
+    btn.onclick = () => {
+      pushHistory();
+      state.daySlots = state.daySlots.filter((x) => x.id !== btn.getAttribute('data-del-slot'));
+      syncTasksFromSlots();
+      saveState();
+      renderAll();
+      showToast('Слот удалён');
+    };
+  });
+}
+
+function round1(n) {
+  return Math.round(n * 10) / 10;
+}
+
+function openNewDaySlotModal(defaultDate) {
+  let slotDate = defaultDate;
+  let startTime = '09:00';
+  let endTime = '10:00';
+
+  function renderSlotModal(preserved = {}) {
+    const curTitle = preserved.title ?? '';
+    const curHours = preserved.hours ?? '1';
+    const curNote = preserved.note ?? '';
+    const noteVisible = Boolean(preserved.noteVisible);
+
+    openModal(`
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="bold" style="font-size:16px;">Новый слот дня</div>
+        <button type="button" class="btn btn-sm" id="closeSlotModalBtn">Закрыть</button>
+      </div>
+      <div class="field"><label>Название</label><div class="row-gap"><input id="slotTitle" class="input" style="flex:1;" value="${escapeHtml(curTitle)}" placeholder="Например: Подготовка к занятию" /><button type="button" class="btn btn-sm" id="slotVoiceBtn">🎤</button></div></div>
+      <div class="field">
+        <label>Дата</label>
+        <div class="row-gap">
+          <input id="slotDateVal" class="input" value="${formatRuDateFull(slotDate)}" readonly style="flex:1;" />
+          <button type="button" class="btn" id="slotDatePickBtn">📅</button>
+        </div>
+      </div>
+      <div class="field"><label>Часы</label><input id="slotHours" class="input" type="number" step="0.5" min="0" value="${escapeHtml(curHours)}" /></div>
+      <div class="field">
+        <label>Начало / Окончание</label>
+        <div class="row-gap">
+          <button type="button" class="btn" id="slotStartBtn">${startTime || 'Не задано'}</button>
+          <span>—</span>
+          <button type="button" class="btn" id="slotEndBtn">${endTime || 'Не задано'}</button>
+          <button type="button" class="btn btn-sm" id="slotNoTimeBtn">Без времени</button>
+        </div>
+      </div>
+      <div class="row-gap" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-sm" id="slotNoteToggleBtn">Заметки</button>
+      </div>
+      <div id="slotNoteBox" class="field ${noteVisible ? '' : 'hidden'}">
+        <label>Заметка</label>
+        <textarea id="slotNoteInput" class="textarea" rows="2">${escapeHtml(curNote)}</textarea>
+      </div>
+      <div class="row-between">
+        <button type="button" class="btn" id="cancelSlotBtn">Отмена</button>
+        <button type="button" class="btn btn-primary" id="saveSlotBtn">Сохранить</button>
+      </div>
+    `);
+
+    const captureFields = () => ({
+      title: document.getElementById('slotTitle').value,
+      hours: document.getElementById('slotHours').value,
+      note: document.getElementById('slotNoteInput').value,
+      noteVisible: !document.getElementById('slotNoteBox').classList.contains('hidden')
+    });
+
+    const recalcEnd = () => {
+      const minsStart = timeToMinutes(startTime);
+      const hrs = Number(document.getElementById('slotHours').value) || 0;
+      if (minsStart !== null && hrs > 0) {
+        endTime = minutesToTime(minsStart + Math.round(hrs * 60));
+        document.getElementById('slotEndBtn').textContent = endTime;
+      }
+    };
+
+    attachVoiceInput(document.getElementById('slotVoiceBtn'), document.getElementById('slotTitle'));
+    document.getElementById('slotHours').onchange = recalcEnd;
+    document.getElementById('closeSlotModalBtn').onclick = closeModal;
+    document.getElementById('cancelSlotBtn').onclick = closeModal;
+    document.getElementById('slotNoTimeBtn').onclick = () => {
+      startTime = '';
+      endTime = '';
+      document.getElementById('slotStartBtn').textContent = 'Не задано';
+      document.getElementById('slotEndBtn').textContent = 'Не задано';
+    };
+    document.getElementById('slotDatePickBtn').onclick = () => {
+      const snap = captureFields();
+      openDatePickerModal(slotDate, (iso) => {
+        slotDate = iso;
+        renderSlotModal(snap);
+      });
+    };
+    document.getElementById('slotStartBtn').onclick = () => {
+      const snap = captureFields();
+      openClockPickerModal(startTime || '09:00', (t) => {
+        startTime = t;
+        renderSlotModal(snap);
+        recalcEnd();
+      });
+    };
+    document.getElementById('slotEndBtn').onclick = () => {
+      const snap = captureFields();
+      openClockPickerModal(endTime || '10:00', (t) => {
+        endTime = t;
+        renderSlotModal(snap);
+      });
+    };
+    document.getElementById('slotNoteToggleBtn').onclick = () => {
+      document.getElementById('slotNoteBox').classList.toggle('hidden');
+    };
+
+    document.getElementById('saveSlotBtn').onclick = () => {
+      const title = document.getElementById('slotTitle').value.trim();
+      if (!title) return showToast('Введите название дела');
+      const noteText = document.getElementById('slotNoteInput').value.trim();
+      pushHistory();
+      state.daySlots.push({
+        id: `s-${Date.now()}`,
+        date: slotDate,
+        start: startTime,
+        end: endTime,
+        title,
+        taskId: null,
+        taskNumber: null,
+        hours: Number(document.getElementById('slotHours').value) || 0,
+        share: '',
+        done: false,
+        focus: false,
+        note: noteText
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Слот добавлен');
+    };
+  }
+
+  renderSlotModal();
+}
+
+function openMoveSlotModal(slotId) {
+  const slot = state.daySlots.find((s) => s.id === slotId);
+  if (!slot) return;
+  let chosenDate = slot.date;
+
+  const applyMove = (newDate) => {
+    pushHistory();
+    slot.date = newDate;
+    saveState();
+    closeModal();
+    renderAll();
+    showToast(`Перенесено на ${formatRuDate(newDate)}`);
+  };
+
+  function renderMoveModal() {
+    openModal(`
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="bold" style="font-size:16px;">Перенос слота</div>
+        <button type="button" class="btn btn-sm" id="moveCloseTop">Закрыть</button>
+      </div>
+      <div class="bold" style="margin-bottom:4px;">${escapeHtml(slot.title)}</div>
+      <div class="muted" style="margin-bottom:10px;">Сейчас: ${formatRuDateFull(slot.date)} (${formatWeekdayShortRu(slot.date)}) · время сохраняется (${escapeHtml(slot.start || 'весь день')})</div>
+      <div class="field">
+        <label>Новая дата</label>
+        <div class="row-gap">
+          <input class="input" value="${formatRuDateFull(chosenDate)}" readonly style="flex:1;" />
+          <button type="button" class="btn" id="movePickCal">📅</button>
+        </div>
+      </div>
+      <div class="row-gap" style="margin-bottom:12px;">
+        <button type="button" class="chip" id="movePlus1">+1 день</button>
+        <button type="button" class="chip" id="movePlus2">+2 дня</button>
+        <button type="button" class="chip" id="movePlusWeek">+1 неделя</button>
+      </div>
+      <div class="row-between">
+        <button type="button" class="btn" id="moveCancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="moveConfirmBtn">Перенести</button>
+      </div>
+    `);
+
+    document.getElementById('moveCloseTop').onclick = closeModal;
+    document.getElementById('moveCancel').onclick = closeModal;
+    document.getElementById('movePlus1').onclick = () => { chosenDate = addDaysIso(slot.date, 1); renderMoveModal(); };
+    document.getElementById('movePlus2').onclick = () => { chosenDate = addDaysIso(slot.date, 2); renderMoveModal(); };
+    document.getElementById('movePlusWeek').onclick = () => { chosenDate = addDaysIso(slot.date, 7); renderMoveModal(); };
+    document.getElementById('movePickCal').onclick = () => openDatePickerModal(chosenDate, (iso) => { chosenDate = iso; renderMoveModal(); });
+    document.getElementById('moveConfirmBtn').onclick = () => applyMove(chosenDate);
+  }
+
+  renderMoveModal();
+}
+
+function renderTasksTab() {
+  const main = document.getElementById('mainContent');
+  recomputeTaskNumbers();
+
+  const planCounts = { Все: state.tasks.length };
+  state.plans.forEach((pl) => {
+    planCounts[pl] = state.tasks.filter((t) => t.plan === pl).length;
+  });
+
+  let filtered = state.tasks.filter((t) => {
+    if (state.taskFilter !== 'Все' && t.plan !== state.taskFilter) return false;
+    if (state.taskStatusFilter !== 'Все статусы' && t.status !== state.taskStatusFilter) return false;
+    const q = state.taskSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      String(t.number).includes(q) ||
+      (t.title || '').toLowerCase().includes(q) ||
+      (t.plan || '').toLowerCase().includes(q) ||
+      (t.deadline || '').toLowerCase().includes(q) ||
+      formatRuDateFull(t.deadline || '').toLowerCase().includes(q)
+    );
+  });
+
+  if (state.taskSort === 'deadline') {
+    filtered = [...filtered].sort((a, b) => (a.deadline || '9999-12-31').localeCompare(b.deadline || '9999-12-31'));
+  }
+
+  const todayIso = toIsoDate(new Date());
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <div class="bold" style="font-size:18px;">Задачи</div>
+          <div class="muted">Всего задач: ${state.tasks.length}</div>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-sm" id="addPlanBtn">+ План</button>
+          <button type="button" class="btn btn-sm btn-primary" id="addTaskBtn">+ Задача</button>
+        </div>
+      </div>
+
+      <div class="row-gap" style="margin-top:10px;">
+        <button type="button" class="chip ${state.taskFilter === 'Все' ? 'active' : ''}" data-filter-plan="Все">Все (${planCounts['Все'] || 0})</button>
+        ${state.plans.map((pl) => `
+          <button type="button" class="chip ${state.taskFilter === pl ? 'active' : ''}" data-filter-plan="${escapeHtml(pl)}">${escapeHtml(pl)} (${planCounts[pl] || 0})</button>
+        `).join('')}
+      </div>
+
+      <div style="margin-top:10px;">
+        <input id="taskSearchInput" class="input" value="${escapeHtml(state.taskSearch)}" placeholder="🔍 Поиск по номеру, названию, плану или дедлайну" />
+      </div>
+
+      <div class="row-between" style="margin-top:8px;">
+        <select id="taskStatusSelect" class="select" style="width:auto;">
+          <option value="Все статусы" ${state.taskStatusFilter === 'Все статусы' ? 'selected' : ''}>Все статусы</option>
+          <option value="Не начато" ${state.taskStatusFilter === 'Не начато' ? 'selected' : ''}>Не начато</option>
+          <option value="В процессе" ${state.taskStatusFilter === 'В процессе' ? 'selected' : ''}>В процессе</option>
+          <option value="Готово" ${state.taskStatusFilter === 'Готово' ? 'selected' : ''}>Готово</option>
+        </select>
+        <div class="row-gap">
+          <button type="button" class="chip ${state.taskSort === 'order' ? 'active' : ''}" data-sort-mode="order">По порядку</button>
+          <button type="button" class="chip ${state.taskSort === 'deadline' ? 'active' : ''}" data-sort-mode="deadline">По датам</button>
+        </div>
+      </div>
+    </div>
+
+    ${filtered.length ? filtered.map((t) => {
+      const plannedHrs = getTaskPlannedHours(t);
+      const totalHrs = Number(t.hours) || 0;
+      const pct = totalHrs > 0 ? Math.min(100, Math.round((plannedHrs / totalHrs) * 100)) : 0;
+      const schedDays = getTaskScheduledDays(t);
+      const isOverdue = t.deadline && t.status !== 'Готово' && (t.deadline < todayIso || schedDays.some((d) => d > t.deadline));
+      return `
+        <div class="card">
+          <div class="row-between">
+            <div class="row-gap">
+              <span class="bold">№${t.number}</span>
+              <span class="chip">${escapeHtml(t.plan)}</span>
+              <span class="chip">${escapeHtml(t.status)}</span>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn btn-sm" data-edit-task="${t.id}" title="Изменить">✏️</button>
+              <button type="button" class="btn btn-sm" data-del-task="${t.id}" title="Удалить">🗑</button>
+            </div>
+          </div>
+          <div class="bold" style="font-size:16px; margin-top:8px;">${escapeHtml(t.title)}</div>
+          ${t.description ? `<div class="muted" style="margin-top:2px;">${escapeHtml(t.description)}</div>` : ''}
+          <div class="row-between muted" style="margin-top:8px;">
+            <span>Выполнено: <strong style="color:var(--text);">${plannedHrs}</strong> / ${totalHrs} ч</span>
+            <span class="bold">${pct}%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div class="row-between" style="margin-top:4px;">
+            <span class="muted">${schedDays.length ? `Дни: ${schedDays.map(formatRuDate).join(', ')}` : 'Дни ещё не назначены'}</span>
+            <span class="${isOverdue ? 'text-warn' : 'muted'}">Дедлайн: ${t.deadline ? formatRuDateFull(t.deadline) : 'не задан'}</span>
+          </div>
+          <div class="row-gap" style="margin-top:12px;">
+            <button type="button" class="btn btn-sm btn-primary" style="flex:1;" data-assign-task="${t.id}">📅 Назначить на день</button>
+            <button type="button" class="btn btn-sm" data-done-task="${t.id}">Отметить готово</button>
+          </div>
+        </div>
+      `;
+    }).join('') : `
+      <div class="card" style="text-align:center;">
+        <div class="bold" style="margin-bottom:4px;">Задач пока нет</div>
+        <div class="muted" style="margin-bottom:10px;">Создайте задачу вручную или загрузите таблицу задач.</div>
+        <button type="button" class="btn btn-primary" id="emptyCreateTaskBtn">+ Создать задачу</button>
+      </div>
+    `}
+  `;
+
+  document.getElementById('addPlanBtn').onclick = openAddPlanModal;
+  document.getElementById('addTaskBtn').onclick = openAddTaskModal;
+  const emptyCreateBtn = document.getElementById('emptyCreateTaskBtn');
+  if (emptyCreateBtn) emptyCreateBtn.onclick = openAddTaskModal;
+
+  document.getElementById('taskSearchInput').oninput = (e) => { state.taskSearch = e.target.value; renderTasksTab(); };
+  document.getElementById('taskStatusSelect').onchange = (e) => { state.taskStatusFilter = e.target.value; renderTasksTab(); };
+
+  document.querySelectorAll('[data-sort-mode]').forEach((b) => {
+    b.onclick = () => { state.taskSort = b.getAttribute('data-sort-mode'); renderTasksTab(); };
+  });
+
+  document.querySelectorAll('[data-filter-plan]').forEach((b) => {
+    b.onclick = () => { state.taskFilter = b.getAttribute('data-filter-plan'); renderTasksTab(); };
+  });
+
+  document.querySelectorAll('[data-assign-task]').forEach((b) => {
+    b.onclick = () => openAssignTaskDayModal(b.getAttribute('data-assign-task'));
+  });
+
+  document.querySelectorAll('[data-edit-task]').forEach((b) => {
+    b.onclick = () => openEditTaskModal(b.getAttribute('data-edit-task'));
+  });
+  document.querySelectorAll('[data-done-task]').forEach((b) => {
+    b.onclick = () => {
+      pushHistory();
+      const t = state.tasks.find((x) => x.id === b.getAttribute('data-done-task'));
+      if (t) {
+        t.status = 'Готово';
+        state.daySlots.forEach((s) => { if (s.taskId === t.id) s.done = true; });
+      }
+      saveState();
+      renderAll();
+      showToast('Задача отмечена готовой');
+    };
+  });
+
+  document.querySelectorAll('[data-del-task]').forEach((b) => {
+    b.onclick = () => {
+      pushHistory();
+      const id = b.getAttribute('data-del-task');
+      state.tasks = state.tasks.filter((x) => x.id !== id);
+      state.daySlots.forEach((s) => {
+        if (s.taskId === id) {
+          s.taskId = null;
+          s.taskNumber = null;
+        }
+      });
+      recomputeTaskNumbers();
+      saveState();
+      renderAll();
+      showToast('Задача удалена, нумерация пересчитана');
+    };
+  });
+}
+
+function openAddPlanModal() {
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="bold" style="font-size:16px;">Новый план</div>
+      <button type="button" class="btn btn-sm" id="closePlanTopBtn">Закрыть</button>
+    </div>
+    <div class="field"><label>Название раздела / плана</label><input id="newPlanName" class="input" placeholder="Например: Диплом" /></div>
+    <div class="row-between">
+      <button type="button" class="btn" id="cancelPlanBtn">Отмена</button>
+      <button type="button" class="btn btn-primary" id="savePlanBtn">Добавить</button>
+    </div>
+  `);
+  document.getElementById('closePlanTopBtn').onclick = closeModal;
+  document.getElementById('cancelPlanBtn').onclick = closeModal;
+  document.getElementById('savePlanBtn').onclick = () => {
+    const val = document.getElementById('newPlanName').value.trim();
+    if (!val) return showToast('Введите название плана');
+    if (!state.plans.includes(val)) {
+      pushHistory();
+      state.plans.push(val);
+      saveState();
+    }
+    closeModal();
+    renderTasksTab();
+    showToast('План добавлен');
+  };
+}
+
+function openAddTaskModal() {
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="bold" style="font-size:16px;">Новая задача</div>
+      <button type="button" class="btn btn-sm" id="closeTaskTopBtn">Закрыть</button>
+    </div>
+    <div class="field"><label>Название задачи</label><div class="row-gap"><input id="tTitle" class="input" style="flex:1;" placeholder="Название задачи" /><button type="button" class="btn btn-sm" id="tVoiceBtn">🎤</button></div></div>
+    <div class="field">
+      <label>План</label>
+      <select id="tPlan" class="select">
+        ${state.plans.map((pl) => `<option value="${escapeHtml(pl)}">${escapeHtml(pl)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>Планируемые часы</label><input id="tHours" class="input" type="number" step="0.5" min="0.5" value="2" /></div>
+    <div class="field"><label>Дедлайн</label><input id="tDeadline" class="input" type="date" value="${addDaysIso(toIsoDate(new Date()), 7)}" /></div>
+    <div class="field"><label>Описание</label><textarea id="tDesc" class="textarea" rows="2"></textarea></div>
+    <div class="row-between">
+      <button type="button" class="btn" id="cancelTaskBtn">Отмена</button>
+      <button type="button" class="btn btn-primary" id="saveTaskBtn">Создать</button>
+    </div>
+  `);
+  attachVoiceInput(document.getElementById('tVoiceBtn'), document.getElementById('tTitle'));
+  document.getElementById('closeTaskTopBtn').onclick = closeModal;
+  document.getElementById('cancelTaskBtn').onclick = closeModal;
+  document.getElementById('saveTaskBtn').onclick = () => {
+    const title = document.getElementById('tTitle').value.trim();
+    if (!title) return showToast('Введите название задачи');
+    pushHistory();
+    state.tasks.push({
+      id: `t-${Date.now()}`,
+      number: state.tasks.length + 1,
+      plan: document.getElementById('tPlan').value,
+      title,
+      hours: Number(document.getElementById('tHours').value) || 1,
+      deadline: document.getElementById('tDeadline').value || '',
+      status: 'Не начато',
+      description: document.getElementById('tDesc').value.trim()
+    });
+    recomputeTaskNumbers();
+    saveState();
+    closeModal();
+    renderAll();
+    showToast('Задача добавлена');
+  };
+}
+
+function openAssignTaskDayModal(taskId) {
+  const task = state.tasks.find((x) => x.id === taskId);
+  if (!task) return;
+  const totalHrs = Number(task.hours) || 1;
+  let targetDate = state.selectedDate;
+  let ratio = 1;
+  let shareLabel = '1/1';
+  let startTime = '10:00';
+  let calcHrs = round1(totalHrs * ratio);
+  let endTime = minutesToTime((timeToMinutes(startTime) || 600) + Math.round(calcHrs * 60));
+
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <div class="bold">Назначение на день · Задача №${task.number}</div>
+      <button type="button" class="btn btn-sm" id="closeAssignBtn">Закрыть</button>
+    </div>
+    <div class="bold" style="margin-bottom:8px;">${escapeHtml(task.title)} (${totalHrs} ч всего)</div>
+    <div class="field">
+      <label>Дата назначения</label>
+      <div class="row-gap">
+        <input id="assignDateInput" class="input" value="${formatRuDateFull(targetDate)}" readonly style="flex:1;" />
+        <button type="button" class="btn" id="assignCalBtn">📅</button>
+      </div>
+      <div class="row-gap" style="margin-top:6px;">
+        <button type="button" class="chip" id="assignSelDayBtn">Выбранный день</button>
+        <button type="button" class="chip" id="assignPlus1Btn">+1 день</button>
+        <button type="button" class="chip" id="assignPlus2Btn">+2 дня</button>
+        <button type="button" class="chip" id="assignPlusWeekBtn">+1 неделя</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Доля объёма (${totalHrs} ч)</label>
+      <div class="row-gap">
+        <button type="button" class="chip active" data-share="1/1" data-ratio="1">1/1</button>
+        <button type="button" class="chip" data-share="1/2" data-ratio="0.5">1/2</button>
+        <button type="button" class="chip" data-share="1/3" data-ratio="${1/3}">1/3</button>
+        <button type="button" class="chip" data-share="2/3" data-ratio="${2/3}">2/3</button>
+        <button type="button" class="chip" data-share="1/4" data-ratio="0.25">1/4</button>
+      </div>
+    </div>
+    <div class="field"><label>Часы</label><input id="assignHrsInput" class="input" type="number" step="0.25" value="${calcHrs}" /></div>
+    <div class="field">
+      <label>Начало / Окончание</label>
+      <div class="row-gap">
+        <button type="button" class="btn" id="assignStartBtn">${startTime}</button>
+        <span>—</span>
+        <button type="button" class="btn" id="assignEndBtn">${endTime}</button>
+      </div>
+    </div>
+    <div class="row-between" style="margin-top:12px;">
+      <button type="button" class="btn" id="cancelAssignBtn">Отмена</button>
+      <button type="button" class="btn btn-primary" id="createSlotFromTaskBtn">Создать слот</button>
+    </div>
+  `);
+
+  const setDate = (iso) => {
+    targetDate = iso;
+    document.getElementById('assignDateInput').value = formatRuDateFull(iso);
+  };
+
+  const syncTimes = () => {
+    const hVal = Number(document.getElementById('assignHrsInput').value) || 0;
+    const st = timeToMinutes(startTime);
+    if (st !== null) {
+      endTime = minutesToTime(st + Math.round(hVal * 60));
+      document.getElementById('assignEndBtn').textContent = endTime;
+    }
+  };
+
+  document.getElementById('assignSelDayBtn').onclick = () => setDate(state.selectedDate);
+  document.getElementById('assignPlus1Btn').onclick = () => setDate(addDaysIso(targetDate, 1));
+  document.getElementById('assignPlus2Btn').onclick = () => setDate(addDaysIso(targetDate, 2));
+  document.getElementById('assignPlusWeekBtn').onclick = () => setDate(addDaysIso(targetDate, 7));
+
+  document.querySelectorAll('[data-ratio]').forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll('[data-ratio]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      ratio = Number(b.getAttribute('data-ratio'));
+      shareLabel = b.getAttribute('data-share');
+      document.getElementById('assignHrsInput').value = round1(totalHrs * ratio);
+      syncTimes();
+    };
+  });
+
+  document.getElementById('assignHrsInput').oninput = syncTimes;
+  document.getElementById('assignCalBtn').onclick = () => {
+    openDatePickerModal(targetDate, setDate);
+  };
+  document.getElementById('assignStartBtn').onclick = () => {
+    openClockPickerModal(startTime, (t) => {
+      startTime = t;
+      document.getElementById('assignStartBtn').textContent = t;
+      syncTimes();
+    });
+  };
+  document.getElementById('assignEndBtn').onclick = () => {
+    openClockPickerModal(endTime, (t) => {
+      endTime = t;
+      document.getElementById('assignEndBtn').textContent = t;
+    });
+  };
+  document.getElementById('closeAssignBtn').onclick = closeModal;
+  document.getElementById('cancelAssignBtn').onclick = closeModal;
+
+  document.getElementById('createSlotFromTaskBtn').onclick = () => {
+    const hrsFinal = Number(document.getElementById('assignHrsInput').value) || 0;
+    pushHistory();
+    state.daySlots.push({
+      id: `s-${Date.now()}`,
+      date: targetDate,
+      start: startTime,
+      end: endTime,
+      title: task.title,
+      taskId: task.id,
+      taskNumber: task.number,
+      hours: hrsFinal,
+      share: shareLabel,
+      done: false,
+      focus: false,
+      note: task.description || ''
+    });
+    if (task.status === 'Не начато') task.status = 'В процессе';
+    saveState();
+    closeModal();
+    renderAll();
+    showToast(`Назначено на ${formatRuDate(targetDate)}`);
+  };
+}
+
+function renderProfileTab() {
+  const main = document.getElementById('mainContent');
+  const checks = runDeadlineAudit();
+
+  main.innerHTML = `
+    <div class="card">
+      <div class="bold" style="font-size:15px; margin-bottom:8px;">Профиль и группа</div>
+      <div class="field">
+        <label>Имя пользователя</label>
+        <input id="profileNameInput" class="input" value="${escapeHtml(state.profile.name)}" placeholder="Укажите имя" />
+      </div>
+      <div class="field">
+        <label>Группа</label>
+        <input id="profileGroupInput" class="input" value="${escapeHtml(state.profile.group || '')}" placeholder="Например, МБ_422" />
+      </div>
+      <button type="button" class="btn btn-primary" id="saveProfileBtn">Сохранить профиль</button>
+    </div>
+
+    <div class="card">
+      <div class="bold" style="font-size:15px; margin-bottom:8px;">Цветовая палитра (4 варианта)</div>
+      <div class="row-gap">
+        ${PALETTES.map((p) => `
+          <button type="button" class="chip ${state.profile.palette === p.id ? 'active' : ''}" data-pick-palette="${p.id}">
+            ${escapeHtml(p.name)} · ${escapeHtml(p.desc)}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bold" style="font-size:15px; margin-bottom:8px;">Импорт и экспорт (Задачи и День)</div>
+      <div class="row-gap" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-sm btn-primary" id="btnImportExcel">📥 Импорт Excel (Задачи/День)</button>
+        <button type="button" class="btn btn-sm" id="btnImportJson">📥 Импорт JSON</button>
+      </div>
+      <div class="row-gap">
+        <button type="button" class="btn btn-sm" id="btnExportExcel">📤 Экспорт Excel</button>
+        <button type="button" class="btn btn-sm" id="btnExportJson">📤 Экспорт JSON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bold" style="font-size:15px; margin-bottom:8px;">Загрузка файла с расписанием</div>
+      <div class="muted" style="margin-bottom:8px;">Поддерживается шаблон расписания с листом «Расписание» (верхняя и нижняя недели).</div>
+      <button type="button" class="btn btn-sm btn-primary" id="btnImportSchedule">📅 Загрузить расписание (.xlsx)</button>
+    </div>
+
+    <div class="card">
+      <div class="bold" style="font-size:15px; margin-bottom:8px;">История изменений (до 10 шагов)</div>
+      <div class="muted" style="margin-bottom:8px;">Назад доступно: ${state.historyPast.length} · Вперёд доступно: ${state.historyFuture.length}</div>
+      <div class="row-gap">
+        <button type="button" class="btn btn-sm" id="undoBtn">◀ Назад (${state.historyPast.length})</button>
+        <button type="button" class="btn btn-sm" id="redoBtn">Вперёд (${state.historyFuture.length}) ▶</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bold" style="font-size:15px; margin-bottom:8px;">Проверка дедлайнов и часов</div>
+      ${checks.length ? checks.map((line) => `<div class="text-warn" style="font-size:13px; margin-bottom:4px;">• ${escapeHtml(line)}</div>`).join('') : `<div class="muted">Проблем со сроками и часами не обнаружено.</div>`}
+    </div>
+
+    <div class="card">
+      <div class="bold" style="font-size:15px; margin-bottom:8px;">Безопасная очистка (возвращается через историю)</div>
+      <div class="row-gap">
+        <button type="button" class="btn btn-sm" id="clearScheduleBtn">Очистить расписание</button>
+        <button type="button" class="btn btn-sm" id="clearTasksBtn">Очистить задачи</button>
+        <button type="button" class="btn btn-sm" id="clearDayBtn">Очистить планы на день</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('saveProfileBtn').onclick = () => {
+    pushHistory();
+    state.profile.name = document.getElementById('profileNameInput').value.trim();
+    state.profile.group = document.getElementById('profileGroupInput').value.trim();
+    saveState();
+    renderAll();
+    showToast('Профиль сохранён');
+  };
+
+  document.querySelectorAll('[data-pick-palette]').forEach((b) => {
+    b.onclick = () => {
+      pushHistory();
+      state.profile.palette = b.getAttribute('data-pick-palette');
+      applyPalette();
+      saveState();
+      renderAll();
+      showToast('Палитра применена');
+    };
+  });
+
+  document.getElementById('btnImportExcel').onclick = () => document.getElementById('importExcelInput').click();
+  document.getElementById('btnImportJson').onclick = () => document.getElementById('importJsonInput').click();
+  document.getElementById('btnImportSchedule').onclick = () => document.getElementById('importScheduleInput').click();
+  document.getElementById('btnExportExcel').onclick = exportWorkbookExcel;
+  document.getElementById('btnExportJson').onclick = exportStateJson;
+
+  document.getElementById('undoBtn').onclick = undoStep;
+  document.getElementById('redoBtn').onclick = redoStep;
+
+  document.getElementById('clearScheduleBtn').onclick = () => {
+    pushHistory();
+    state.schedule = [];
+    saveState();
+    renderAll();
+    showToast('Расписание очищено (можно вернуть в истории)');
+  };
+
+  document.getElementById('clearTasksBtn').onclick = () => {
+    pushHistory();
+    state.tasks = [];
+    state.daySlots.forEach((s) => { s.taskId = null; s.taskNumber = null; });
+    saveState();
+    renderAll();
+    showToast('Задачи очищены (можно вернуть в истории)');
+  };
+
+  document.getElementById('clearDayBtn').onclick = () => {
+    pushHistory();
+    state.daySlots = [];
+    saveState();
+    renderAll();
+    showToast('Планы на день очищены (можно вернуть в истории)');
+  };
+}
+
+function runDeadlineAudit() {
+  const issues = [];
+  state.tasks.forEach((t) => {
+    const linked = state.daySlots.filter((s) => s.taskId === t.id);
+    const sumHrs = round1(linked.reduce((a, b) => a + (Number(b.hours) || 0), 0));
+    const targetHrs = Number(t.hours) || 0;
+    if (targetHrs > 0 && sumHrs < targetHrs) {
+      issues.push(`Задача №${t.number} «${t.title}»: распределено только ${sumHrs} из ${targetHrs} часов`);
+    }
+    if (t.deadline) {
+      linked.forEach((s) => {
+        if (s.date > t.deadline) {
+          issues.push(`Слот «${s.title}» (${formatRuDate(s.date)}) стоит позже дедлайна (${formatRuDate(t.deadline)})`);
+        }
+      });
+    }
+  });
+  return issues;
+}
+
+function normalizeDateCell(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    return toIsoDate(val);
+  }
+  if (typeof val === 'number' && window.XLSX && XLSX.SSF) {
+    const dt = XLSX.SSF.parse_date_code(val);
+    if (dt) return `${dt.y}-${pad2(dt.m)}-${pad2(dt.d)}`;
+  }
+  const str = String(val).trim();
+  const dmy = str.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  if (dmy) return `${dmy[3]}-${pad2(dmy[2])}-${pad2(dmy[1])}`;
+  const ymd = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (ymd) return `${ymd[1]}-${ymd[2]}-${ymd[3]}`;
+  return '';
+}
+
+function normalizeTimeCell(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    return `${pad2(val.getHours())}:${pad2(val.getMinutes())}`;
+  }
+  if (typeof val === 'number') {
+    const totalMins = Math.round(val * 24 * 60);
+    return minutesToTime(totalMins);
+  }
+  const m = String(val).trim().match(/^(\d{1,2}):(\d{2})/);
+  return m ? `${pad2(m[1])}:${pad2(m[2])}` : '';
+}
+
+function handleTasksAndDayExcelImport(file) {
+  if (!window.XLSX) return showToast('Библиотека Excel не загружена');
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      pushHistory();
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const importNumToTask = new Map();
+
+      if (wb.Sheets['Задачи']) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['Задачи'], { header: 1 });
+        for (let r = 2; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const num = row[0] !== undefined && row[0] !== '' ? Number(row[0]) : null;
+          const planRaw = String(row[1] || '').trim();
+          const title = String(row[2] || '').trim();
+          if (!title) continue;
+          const planName = planRaw
+            ? (planRaw.toLowerCase().includes('учеб') ? 'Учебный план'
+              : planRaw.toLowerCase().includes('рабоч') ? 'Рабочий план'
+              : planRaw.toLowerCase().includes('личн') ? 'Личный план' : planRaw)
+            : 'Учебный план';
+          if (!state.plans.includes(planName)) state.plans.push(planName);
+
+          const hours = Number(row[3]) || 0;
+          const deadline = normalizeDateCell(row[4]);
+          const status = String(row[5] || 'Не начато').trim() || 'Не начато';
+          const desc = String(row[7] || '').trim();
+
+          let existing = null;
+          if (num !== null && !Number.isNaN(num)) {
+            existing = state.tasks.find((t) => Number(t.number) === num);
+          }
+          if (!existing) {
+            existing = state.tasks.find((t) => t.title.toLowerCase() === title.toLowerCase());
+          }
+
+          if (existing) {
+            existing.plan = planName;
+            existing.title = title;
+            existing.hours = hours;
+            existing.deadline = deadline;
+            existing.status = status;
+            if (desc) existing.description = desc;
+            if (num !== null && !Number.isNaN(num)) importNumToTask.set(num, existing);
+          } else {
+            const created = {
+              id: `t-${Date.now()}-${r}`,
+              number: num || state.tasks.length + 1,
+              plan: planName,
+              title,
+              hours,
+              deadline,
+              status,
+              description: desc
+            };
+            state.tasks.push(created);
+            if (num !== null && !Number.isNaN(num)) importNumToTask.set(num, created);
+          }
+        }
+      }
+
+      if (wb.Sheets['День']) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['День'], { header: 1 });
+        for (let r = 2; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const dateIso = normalizeDateCell(row[0]);
+          const title = String(row[3] || '').trim();
+          if (!dateIso || !title) continue;
+          const start = normalizeTimeCell(row[1]);
+          const end = normalizeTimeCell(row[2]);
+          const taskNum = row[4] !== undefined && row[4] !== '' ? Number(row[4]) : null;
+          const hours = row[5] !== undefined && row[5] !== '' ? Number(row[5]) : 0;
+          const share = row[6] ? String(row[6]).trim() : '';
+          const stText = String(row[7] || '').toLowerCase();
+          const done = stText.includes('выполнено') && !stText.includes('не выполнено');
+          const note = String(row[8] || '').trim();
+
+          const linkedTask = taskNum !== null && !Number.isNaN(taskNum)
+            ? (importNumToTask.get(taskNum) || state.tasks.find((t) => Number(t.number) === taskNum))
+            : null;
+
+          let dup = state.daySlots.find(
+            (s) => s.date === dateIso && s.title.toLowerCase() === title.toLowerCase() && (s.start || '') === start
+          );
+          if (!dup && linkedTask && share) {
+            dup = state.daySlots.find(
+              (s) => s.taskId === linkedTask.id && (s.share || '') === share
+            );
+          }
+
+          if (dup) {
+            dup.date = dateIso;
+            dup.start = start;
+            dup.end = end;
+            dup.title = title;
+            dup.hours = hours;
+            dup.share = share;
+            dup.done = done;
+            if (note) dup.note = note;
+            if (linkedTask) {
+              dup.taskId = linkedTask.id;
+              dup.taskNumber = linkedTask.number;
+            }
+          } else {
+            state.daySlots.push({
+              id: `s-${Date.now()}-${r}`,
+              date: dateIso,
+              start,
+              end,
+              title,
+              taskId: linkedTask ? linkedTask.id : null,
+              taskNumber: linkedTask ? linkedTask.number : null,
+              hours,
+              share,
+              done,
+              focus: false,
+              note
+            });
+          }
+        }
+      }
+
+      recomputeTaskNumbers();
+      syncTasksFromSlots();
+      saveState();
+      renderAll();
+      showToast('Импорт Excel выполнен без дублей');
+    } catch {
+      showToast('Ошибка чтения файла задач и дня');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function handleScheduleExcelImport(file) {
+  if (!window.XLSX) return showToast('Библиотека Excel не загружена');
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      pushHistory();
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const sheetName = wb.Sheets['Расписание'] ? 'Расписание' : wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 });
+      const dayMap = {
+        'пнд': 1, 'пн': 1, 'понедельник': 1,
+        'втр': 2, 'вт': 2, 'вторник': 2,
+        'срд': 3, 'ср': 3, 'среда': 3,
+        'чтв': 4, 'чт': 4, 'четверг': 4,
+        'птн': 5, 'пт': 5, 'пятница': 5,
+        'сбт': 6, 'сб': 6, 'суббота': 6
+      };
+
+      const groupFromB1 = rows[0] && rows[0][1] ? String(rows[0][1]).trim() : '';
+      if (groupFromB1) state.profile.group = groupFromB1;
+
+      const parsed = [];
+      let curDay = 1;
+      let curTime = '';
+
+      for (let r = 2; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const dCell = String(row[0] || '').trim().toLowerCase();
+        if (dCell && dayMap[dCell]) curDay = dayMap[dCell];
+        const tCell = String(row[1] || '').trim();
+        if (tCell) curTime = tCell;
+
+        const wCell = String(row[2] || '').trim().toLowerCase();
+        const week = wCell.startsWith('верх') ? 'upper' : wCell.startsWith('ниж') ? 'lower' : null;
+        const type = String(row[3] || '').trim();
+        const subject = String(row[4] || '').trim();
+        const teacher = String(row[5] || '').trim();
+        const room = String(row[6] || '').trim();
+        const grp = String(row[7] || groupFromB1 || state.profile.group || '').trim();
+
+        if (week && subject) {
+          parsed.push({
+            id: `sch-${Date.now()}-${r}`,
+            dayIndex: curDay,
+            week,
+            time: curTime,
+            type,
+            subject,
+            teacher,
+            room,
+            group: grp
+          });
+        }
+      }
+
+      state.schedule = parsed;
+      saveState();
+      renderAll();
+      showToast(`Загружено занятий: ${parsed.length}`);
+    } catch {
+      showToast('Не удалось прочитать файл расписания');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function exportWorkbookExcel() {
+  if (!window.XLSX) return showToast('Библиотека Excel не загружена');
+  const wb = XLSX.utils.book_new();
+  const taskRows = [
+    ['Шаблон задач для импорта: необязательные поля (описание, назначенные дни) просто оставляйте пустыми (без прочерков).'],
+    ['№ задачи', 'План', 'Название задачи', 'Планируемые часы', 'Дедлайн', 'Статус', 'Назначенные дни', 'Описание'],
+    ...state.tasks.map((t) => [
+      t.number,
+      t.plan,
+      t.title,
+      t.hours,
+      t.deadline ? formatRuDateFull(t.deadline) : '',
+      t.status,
+      getTaskScheduledDays(t).map(formatRuDateFull).join(', '),
+      t.description || ''
+    ])
+  ];
+  const dayRows = [
+    ['Шаблон плана на день: если дело разовое (не из «Задач»), поле «№ задачи» оставляйте пустым.'],
+    ['Дата', 'Начало', 'Конец', 'Название', '№ задачи', 'Часы', 'Доля объёма', 'Статус', 'Заметка'],
+    ...state.daySlots.map((s) => [
+      s.date ? formatRuDateFull(s.date) : '',
+      s.start || '',
+      s.end || '',
+      s.title,
+      s.taskNumber || '',
+      s.hours || '',
+      s.share || '',
+      s.done ? 'Выполнено' : 'Не выполнено',
+      s.note || ''
+    ])
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(taskRows), 'Задачи');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dayRows), 'День');
+  XLSX.writeFile(wb, `planner-export-${toIsoDate(new Date())}.xlsx`);
+  showToast('Excel выгружен');
+}
+
+function exportStateJson() {
+  const payload = JSON.stringify(
+    {
+      profile: state.profile,
+      plans: state.plans,
+      tasks: state.tasks,
+      daySlots: state.daySlots,
+      schedule: state.schedule,
+      dayFocusByDate: state.dayFocusByDate
+    },
+    null,
+    2
+  );
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `planner-backup-${toIsoDate(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSON выгружен');
+}
+
+function handleJsonImport(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      pushHistory();
+      if (data.profile) state.profile = { ...state.profile, ...data.profile };
+      if (Array.isArray(data.plans)) state.plans = data.plans;
+      if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+      if (Array.isArray(data.daySlots)) state.daySlots = data.daySlots;
+      if (Array.isArray(data.schedule)) state.schedule = data.schedule;
+      if (data.dayFocusByDate) state.dayFocusByDate = data.dayFocusByDate;
+      recomputeTaskNumbers();
+      syncTasksFromSlots();
+      applyPalette();
+      saveState();
+      renderAll();
+      showToast('JSON импортирован');
+    } catch {
+      showToast('Ошибка чтения JSON');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderAll() {
+  applyPalette();
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === state.activeTab);
+  });
+  renderHeader();
+  if (state.activeTab === 'pairs') renderPairsTab();
+  else if (state.activeTab === 'day') renderDayTab();
+  else if (state.activeTab === 'tasks') renderTasksTab();
+  else renderProfileTab();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.onclick = () => {
+      state.activeTab = btn.getAttribute('data-tab');
+      saveState();
+      renderAll();
+    };
+  });
+
+  document.getElementById('modalBackdrop').onclick = (e) => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  };
+
+  document.getElementById('importExcelInput').onchange = (e) => {
+    if (e.target.files && e.target.files[0]) handleTasksAndDayExcelImport(e.target.files[0]);
+    e.target.value = '';
+  };
+
+  document.getElementById('importScheduleInput').onchange = (e) => {
+    if (e.target.files && e.target.files[0]) handleScheduleExcelImport(e.target.files[0]);
+    e.target.value = '';
+  };
+
+  document.getElementById('importJsonInput').onchange = (e) => {
+    if (e.target.files && e.target.files[0]) handleJsonImport(e.target.files[0]);
+    e.target.value = '';
+  };
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  recomputeTaskNumbers();
+  syncTasksFromSlots();
+  renderAll();
+});
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header id="topHeader" class="top-header"></header>
+    <main id="mainContent" class="main-content" tabindex="-1"></main>
+
+    <nav id="bottomNav" class="bottom-nav" aria-label="Навигация по разделам">
+      <button type="button" class="nav-btn active" data-tab="pairs">
+        <span class="nav-ico">🗓</span>
+        <span class="nav-label">Пары</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="day">
+        <span class="nav-ico">🕒</span>
+        <span class="nav-label">День</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tasks">
+        <span class="nav-ico">☑️</span>
+        <span class="nav-label">Задачи</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="profile">
+        <span class="nav-ico">👤</span>
+        <span class="nav-label">Профиль</span>
+      </button>
+    </nav>
+
+    <div id="modalBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+      <div id="modalSheet" class="modal-sheet" role="dialog" aria-modal="true"></div>
+    </div>
+
+    <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <input type="file" id="importExcelInput" accept=".xlsx,.xls" class="sr-only" />
+    <input type="file" id="importJsonInput" accept=".json,application/json" class="sr-only" />
+    <input type="file" id="importScheduleInput" accept=".xlsx,.xls" class="sr-only" />
+  </div>
+</body>
+</html>

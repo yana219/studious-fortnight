@@ -1,0 +1,26 @@
+{
+  "name": "Планировщик",
+  "short_name": "Планировщик",
+  "description": "Личный планировщик: пары (верхняя/нижняя неделя), план дня, задачи с дедлайнами и профиль с 4 палитрами.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6F0",
+  "theme_color": "#FAF6F0",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
